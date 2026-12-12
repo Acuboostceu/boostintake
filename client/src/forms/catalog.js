@@ -83,6 +83,33 @@ export const FORM_CATALOG = [
     required: false,
   },
   {
+    id: 'ash_health_statement',
+    title: 'Patient Health Statement (ASH)',
+    category: 'insurance',
+    categoryLabel: 'Insurance Progress (ASH)',
+    description: 'Initial health statement matching the ASH portal: current problem, prior treatment, pain areas, pain & interference, symptom frequency, health history, height & weight.',
+    requiresSignature: true,
+    required: false,
+  },
+  {
+    id: 'ash_progress_report',
+    title: 'Patient Progress Report (ASH)',
+    category: 'insurance',
+    categoryLabel: 'Insurance Progress (ASH)',
+    description: 'Re-evaluation matching the ASH portal: pain today / average / worst, symptom frequency, interference, progress per complaint, helpful treatments, new complaints or re-injury.',
+    requiresSignature: true,
+    required: false,
+  },
+  {
+    id: 'psfs',
+    title: 'Patient-Specific Functional Scale (PSFS)',
+    category: 'insurance',
+    categoryLabel: 'Insurance Progress (ASH)',
+    description: 'Patient lists up to 5 activities they have difficulty with and rates each 0-10. Validated functional outcome measure for any body region.',
+    requiresSignature: false,
+    required: false,
+  },
+  {
     id: 'chiro_consent',
     title: 'Chiropractic Informed Consent',
     category: 'chiropractic',
@@ -177,11 +204,12 @@ export const FORM_CATALOG = [
   },
 ]
 
-export const CATEGORY_ORDER = ['common', 'acupuncture', 'cosmetic', 'chiropractic', 'pi', 'massage']
+export const CATEGORY_ORDER = ['common', 'acupuncture', 'insurance', 'cosmetic', 'chiropractic', 'pi', 'massage']
 export const CATEGORY_COLORS = {
   common: 'bg-blue-50 text-blue-700 border-blue-200',
   acupuncture: 'bg-blue-50 text-blue-700 border-blue-200',
   cosmetic: 'bg-pink-50 text-pink-700 border-pink-200',
+  insurance: 'bg-teal-50 text-teal-700 border-teal-200',
   chiropractic: 'bg-orange-50 text-orange-700 border-orange-200',
   pi: 'bg-amber-50 text-amber-700 border-amber-200',
   massage: 'bg-pink-50 text-pink-700 border-pink-200',
@@ -191,6 +219,7 @@ export const CATEGORY_COLORS = {
 export const CATEGORY_META = {
   common:        { label: 'Common — All Clinics',    collapsible: false, comingSoon: false },
   acupuncture:   { label: 'Acupuncture',             collapsible: true,  comingSoon: false },
+  insurance:     { label: 'Insurance Progress (ASH)', collapsible: true, comingSoon: false },
   cosmetic:      { label: 'Cosmetic Acupuncture',    collapsible: true,  comingSoon: false },
   chiropractic:  { label: 'Chiropractic',            collapsible: true,  comingSoon: false },
   pi:            { label: 'Personal Injury',         collapsible: true,  comingSoon: false },

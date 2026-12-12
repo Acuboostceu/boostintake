@@ -23,7 +23,7 @@ function pickFont(doc, text, bold = false) {
   }
 }
 
-const SHOW_BLANK_FIELDS = new Set(['patient_info', 'health_history', 'review_of_systems', 'chiro_history', 'chiro_pain_diagram', 'pi_auto_accident', 'cosmetic_intake'])
+const SHOW_BLANK_FIELDS = new Set(['patient_info', 'health_history', 'review_of_systems', 'chiro_history', 'chiro_pain_diagram', 'pi_auto_accident', 'cosmetic_intake', 'ash_health_statement', 'ash_progress_report', 'psfs'])
 
 async function generatePDF({ patient, formData, signatures, declinedForms, clinic, formContents, formFields }) {
   return new Promise((resolve, reject) => {
@@ -43,6 +43,10 @@ async function generatePDF({ patient, formData, signatures, declinedForms, clini
       'acupuncture_consent',
       'health_history',
       'review_of_systems',
+      // Insurance progress (ASH)
+      'ash_health_statement',
+      'ash_progress_report',
+      'psfs',
       // Cosmetic
       'cosmetic_consent',
       'cosmetic_intake',
@@ -259,6 +263,9 @@ function getFormTitle(formId) {
     acupuncture_consent: 'Acupuncture Informed Consent',
     health_history: 'Health History & Chief Complaint',
     review_of_systems: 'Review of Systems',
+    ash_health_statement: 'Patient Health Statement',
+    ash_progress_report: 'Patient Progress Report',
+    psfs: 'Patient-Specific Functional Scale (PSFS)',
     chiro_consent: 'Chiropractic Informed Consent',
     chiro_history: 'Back & Neck Pain Questionnaire',
     chiro_pain_diagram: 'Pain Location & Symptoms',

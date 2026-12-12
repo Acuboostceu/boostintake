@@ -5,6 +5,7 @@ import { getAcupunctureForms } from '../../forms/acupuncture'
 import { getChiropracticForms } from '../../forms/chiropractic'
 import { getPIForms } from '../../forms/pi'
 import { getCosmeticForms } from '../../forms/cosmetic'
+import { getAshForms } from '../../forms/ash'
 import { FormRenderer } from '../../components/forms/FormRenderer'
 import { SignaturePad } from '../../components/forms/SignaturePad'
 import { ProgressBar } from '../../components/ui/ProgressBar'
@@ -17,8 +18,9 @@ function buildAllForms(clinicInfo, lang) {
   const chiro = getChiropracticForms(clinicInfo || {}, lang)
   const pi = getPIForms(lang)
   const cosmetic = getCosmeticForms()
+  const ash = getAshForms(lang)
   const byId = new Map()
-  for (const f of [...acu, ...chiro, ...pi, ...cosmetic]) {
+  for (const f of [...acu, ...chiro, ...pi, ...cosmetic, ...ash]) {
     if (!byId.has(f.id)) byId.set(f.id, f)
   }
   return Array.from(byId.values())

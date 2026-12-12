@@ -262,8 +262,8 @@ function FormField({ field, value, onChange }) {
             ))}
           </div>
           <div className="flex justify-between text-xs text-gray-400 mt-1.5 px-0.5">
-            <span>No pain</span>
-            <span>Worst pain</span>
+            <span>{field.lowLabel || 'No pain'}</span>
+            <span className="text-right">{field.highLabel || 'Worst pain'}</span>
           </div>
         </div>
       )
