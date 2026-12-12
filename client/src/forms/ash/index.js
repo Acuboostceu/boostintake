@@ -65,7 +65,7 @@ const L = {
     preInjury: 'Able to perform at prior level',
   },
   ko: {
-    hsTitle: '환자 건강 상태서 (Health Statement)',
+    hsTitle: '환자 건강 상태 확인서 (Health Statement)',
     prTitle: '환자 경과 보고서 (Progress Report)',
     psfsTitle: '환자별 기능 척도 (PSFS)',
     sigHs: '위 정보가 정확함을 확인합니다.',
@@ -140,7 +140,7 @@ const OPT = {
   },
   painAreas: {
     en: ['Head', 'Neck', 'Jaw', 'Shoulder', 'Arm', 'Elbow', 'Hand', 'Wrist', 'Upper Back', 'Low Back', 'Tailbone', 'Hip', 'Thigh', 'Knee', 'Ankle', 'Foot', 'Chest', 'Abdomen', 'Other'],
-    ko: ['머리', '목', '턱', '어깨', '팔', '팔꿈치', '손', '손목', '등 (위)', '허리', '꼬리뼈', '고관절', '허벅지', '무릎', '발목', '발', '가슴', '복부', '기타'],
+    ko: ['머리', '목', '턱', '어깨', '팔', '팔꿈치', '손', '손목', '등 (윗부분)', '허리', '꼬리뼈', '고관절', '허벅지', '무릎', '발목', '발', '가슴', '복부', '기타'],
   },
   howOften: {
     en: ['Constantly', 'Frequently', 'Intermittently', 'Occasionally'],
@@ -148,7 +148,7 @@ const OPT = {
   },
   healthCondition: {
     en: ['Excellent', 'Very Good', 'Good', 'Fair', 'Poor'],
-    ko: ['아주 좋음', '매우 좋음', '좋음', '보통', '나쁨'],
+    ko: ['최상', '아주 좋음', '좋음', '보통', '나쁨'],
   },
   conditions: {
     en: ['Alcohol/Drug Dependence', 'Abnormal Menstruation', 'Allergies', 'Angina', 'Arthritis/Rheumatoid Arthritis', 'Artificial Joints', 'Asthma', 'Blood Disorder', 'Breast Lumps', 'Cancer/Tumor', 'Convulsions/Seizures', 'Diabetes', 'Diarrhea/Constipation', 'Excessive Thirst', 'Fainting or Dizziness', 'Fatigue', 'Fever', 'Frequent Urination', 'Headache', 'Heart Attack', 'Heartburn or Indigestion', 'High Blood Pressure', 'Hospitalizations/Surgical Procedures', 'Kidney Disease', 'Liver Problems', 'Osteoporosis', 'Pacemaker', 'Palpitation/Arrhythmia', 'Peptic Ulcer', 'Pregnant', 'Prostate Problems', 'Weight Gain/Loss', 'Sinusitis', 'Stroke', 'Tobacco Use', 'Thyroid Disease'],
@@ -161,7 +161,7 @@ const OPT = {
   freqPct: { en: ['0-25%', '26-50%', '51-75%', '76-100%'], ko: ['0-25%', '26-50%', '51-75%', '76-100%'] },
   conditionProgress: {
     en: ['Excellent', 'Good', 'Fair', 'Poor', 'Worse'],
-    ko: ['아주 좋음', '좋음', '보통', '나쁨', '더 나빠짐'],
+    ko: ['매우 좋아짐', '좋아짐', '보통', '별로', '나빠짐'],
   },
   helpful: {
     en: ['Acupuncture treatment', 'Chinese herbs', 'Massage Therapy', 'Nutritional supplements', 'Prescription Medication(s)', 'Physical therapy', 'Rehab Exercise/Home Care', 'Spinal Adjustment/Manipulation', 'Other'],
