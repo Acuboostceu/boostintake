@@ -96,7 +96,7 @@ export const FORM_CATALOG = [
     title: 'Patient Progress Report (ASH)',
     category: 'insurance',
     categoryLabel: 'Insurance Progress (ASH)',
-    description: 'Send with PSFS when submitting an MNR. Re-evaluation matching the ASH portal: pain today / average / worst, symptom frequency, interference, progress per complaint, helpful treatments, new complaints or re-injury.',
+    description: 'Send with PSFS when submitting an MNR. Re-evaluation matching the ASH portal: pain today / average / worst, symptom frequency, interference, progress per complaint, helpful treatments, new complaints or re-injury, height & weight.',
     requiresSignature: true,
     required: false,
   },

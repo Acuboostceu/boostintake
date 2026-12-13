@@ -163,6 +163,15 @@ function pick(lang) {
   return { t: L[l], opt }
 }
 
+// Height & weight — last section of both forms, required
+const vitalsSection = (t) => ({
+  title: t.sec.vitals,
+  fields: [
+    { id: 'height', label: t.height, type: 'text', required: true },
+    { id: 'weight', label: t.weight, type: 'text', required: true },
+  ],
+})
+
 // 0-10 scale buttons (FormRenderer 'pain-slider' with custom end labels)
 const scale = (id, label, lowLabel, highLabel, required = false) =>
   ({ id, label, type: 'pain-slider', lowLabel, highLabel, required })
@@ -199,13 +208,6 @@ export function buildHealthStatement(lang = 'en') {
         ],
       },
       {
-        title: t.sec.vitals,
-        fields: [
-          { id: 'height', label: t.height, type: 'text' },
-          { id: 'weight', label: t.weight, type: 'text' },
-        ],
-      },
-      {
         title: t.sec.history,
         fields: [
           { id: 'conditions', label: t.conditionsLabel, type: 'multicheck', ...opt('conditions') },
@@ -220,6 +222,7 @@ export function buildHealthStatement(lang = 'en') {
           { id: 'comments', label: t.comments, type: 'textarea' },
         ],
       },
+      vitalsSection(t),
     ],
   }
 }
@@ -261,9 +264,9 @@ export function buildProgressReport(lang = 'en') {
           { id: 'newComplaintsExplain', label: t.newComplaintsExplain, type: 'text' },
           { id: 'reinjury', label: t.reinjury, type: 'radio', required: true, ...opt('yesNo') },
           { id: 'reinjuryExplain', label: t.reinjuryExplain, type: 'text' },
-          { id: 'weight', label: t.weight, type: 'text' },
         ],
       },
+      vitalsSection(t),
     ],
   }
 }
