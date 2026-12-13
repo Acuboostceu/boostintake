@@ -78,7 +78,7 @@ export function PsfsActivities({ field, value, onChange }) {
           {suggestions.map((a) => (
             <div key={a.value} className="mb-3">
               {suggestions.length > 1 && <p className="text-xs font-semibold text-gray-500 mb-1">{a.label}</p>}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 {a.activities.map((act) => {
                   const checked = items.some((i) => i.activity === act.value)
                   const disabled = !checked && full
@@ -118,7 +118,7 @@ export function PsfsActivities({ field, value, onChange }) {
           </div>
           <div>
             <p className="text-sm text-gray-600 mb-2">{t.scoreLabel}<span className="text-red-400 ml-1">*</span></p>
-            <div className="flex gap-1.5">
+            <div className="flex gap-1.5 max-w-2xl">
               {Array.from({ length: 11 }, (_, n) => (
                 <button key={n} type="button" onClick={() => updateItem(idx, { score: String(n) })}
                   className={`flex-1 aspect-square rounded-xl border-2 text-sm font-bold transition-all ${scoreColor(n, it.score === String(n))}`}>
@@ -126,7 +126,7 @@ export function PsfsActivities({ field, value, onChange }) {
                 </button>
               ))}
             </div>
-            <div className="flex justify-between text-xs text-gray-400 mt-1.5 px-0.5">
+            <div className="flex justify-between text-xs text-gray-400 mt-1.5 px-0.5 max-w-2xl">
               <span>{t.low}</span><span className="text-right">{t.high}</span>
             </div>
             {it.score !== '' && (

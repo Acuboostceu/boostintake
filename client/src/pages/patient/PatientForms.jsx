@@ -27,6 +27,29 @@ function buildAllForms(clinicInfo, lang) {
   return Array.from(byId.values())
 }
 
+// Text size for patients: scales the root font size, so all rem-based text, buttons and spacing grow together.
+const TEXT_SIZES = { normal: '16px', large: '19px' }
+function useTextSize() {
+  const [size, setSize] = useState(() => localStorage.getItem('bi_text_size') === 'large' ? 'large' : 'normal')
+  useEffect(() => {
+    document.documentElement.style.fontSize = TEXT_SIZES[size]
+    localStorage.setItem('bi_text_size', size)
+  }, [size])
+  // Restore the default when leaving the patient forms (dashboard / EHR screens stay normal)
+  useEffect(() => () => { document.documentElement.style.fontSize = '' }, [])
+  return [size, setSize]
+}
+
+function TextSizeToggle({ size, onChange }) {
+  const btn = (key, cls) => (
+    <button type="button" onClick={() => onChange(key)} aria-pressed={size === key}
+      className={`w-10 h-10 rounded-lg font-bold transition-colors ${cls} ${size === key ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600'}`}>
+      A{key === 'large' ? '+' : ''}
+    </button>
+  )
+  return <div className="flex gap-1 shrink-0">{btn('normal', 'text-sm')}{btn('large', 'text-lg')}</div>
+}
+
 function filterForms(allForms, selectedFormIds) {
   if (!selectedFormIds) return allForms
   // Preserve order from selectedFormIds
@@ -55,6 +78,7 @@ export function PatientForms({ isTablet = false, onTabletComplete }) {
   const [validationError, setValidationError] = useState('')
   const [invalidFieldId, setInvalidFieldId] = useState('')
   const ehrPatientId = localStorage.getItem('bi_ehr_patient_id') || ''
+  const [textSize, setTextSize] = useTextSize()
 
   // Redirect if no patient identity (only for non-tablet flows)
   useEffect(() => {
@@ -196,18 +220,21 @@ export function PatientForms({ isTablet = false, onTabletComplete }) {
     <div className="min-h-dvh bg-blue-50 flex flex-col">
       {/* Header */}
       <header className="bg-white border-b border-gray-100 px-4 py-3 sticky top-0 z-10">
-        <div className="max-w-lg mx-auto">
-          <ProgressBar
-            current={currentFormIndex + 1}
-            total={forms.length}
-            label={form.title}
-          />
+        <div className="w-full max-w-6xl mx-auto flex items-center gap-4">
+          <div className="flex-1 min-w-0">
+            <ProgressBar
+              current={currentFormIndex + 1}
+              total={forms.length}
+              label={form.title}
+            />
+          </div>
+          <TextSizeToggle size={textSize} onChange={setTextSize} />
         </div>
       </header>
 
       {/* Body */}
-      <main className="flex-1 px-4 py-6">
-        <div className="max-w-lg mx-auto flex flex-col gap-6">
+      <main className="flex-1 px-4 sm:px-6 py-6">
+        <div className="w-full max-w-6xl mx-auto flex flex-col gap-6">
           {/* Form card */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
             <div className="px-6 py-5 border-b border-gray-100">

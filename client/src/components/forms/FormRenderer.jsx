@@ -186,7 +186,7 @@ function FormField({ field, value, onChange }) {
           {field.label && (
             <label className="text-sm font-medium text-gray-700">{field.label}</label>
           )}
-          <div className="grid grid-cols-1 gap-2">
+          <div className={`grid grid-cols-1 gap-2 ${field.options?.length > 4 ? 'sm:grid-cols-2' : ''} ${field.options?.length > 12 ? 'lg:grid-cols-3' : ''}`}>
             {field.options?.map((opt, i) => {
               const storedVal = enOpts[i] ?? opt
               const checked = Array.isArray(value) ? value.includes(storedVal) : false
@@ -253,7 +253,7 @@ function FormField({ field, value, onChange }) {
           <label className="text-sm font-medium text-gray-700 block mb-3">
             {field.label}{field.required && <span className="text-red-400 ml-1">*</span>}
           </label>
-          <div className="flex gap-1.5">
+          <div className="flex gap-1.5 max-w-2xl">
             {Array.from({ length: 11 }, (_, i) => (
               <button
                 key={i}
@@ -265,7 +265,7 @@ function FormField({ field, value, onChange }) {
               </button>
             ))}
           </div>
-          <div className="flex justify-between text-xs text-gray-400 mt-1.5 px-0.5">
+          <div className="flex justify-between text-xs text-gray-400 mt-1.5 px-0.5 max-w-2xl">
             <span>{field.lowLabel || 'No pain'}</span>
             <span className="text-right">{field.highLabel || 'Worst pain'}</span>
           </div>

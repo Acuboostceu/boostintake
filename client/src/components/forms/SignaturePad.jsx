@@ -65,7 +65,8 @@ export function SignaturePad({ label, onSave, onDecline, canDecline = false, exi
         </div>
       )}
 
-      <div className="relative">
+      {/* Fixed size (px, so the A / A+ text size doesn't change it); narrower phones use the full width */}
+      <div className="relative w-full max-w-[560px]">
         <canvas
           ref={canvasRef}
           className={`w-full border-2 rounded-xl touch-none cursor-crosshair
