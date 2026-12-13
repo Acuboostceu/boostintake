@@ -46,12 +46,14 @@ export function PsfsActivities({ field, value, onChange }) {
     <div className="flex flex-col gap-5">
       {/* Score meanings */}
       <div className="rounded-xl bg-blue-50 border border-blue-100 p-4 text-sm text-blue-900">
-        <p className="font-semibold mb-2">{t.legendTitle}</p>
+        <p className="font-semibold mb-1">{t.legendTitle}</p>
+        <p className="font-semibold text-green-700 mb-2">↑ {t.direction}</p>
         <ul className="grid gap-1">
           {t.legend.map(([score, meaning]) => (
             <li key={score} className="flex gap-3"><span className="font-bold w-12 shrink-0">{score}</span><span>{meaning}</span></li>
           ))}
         </ul>
+        <p className="text-xs text-blue-800 mt-3">{t.example}</p>
       </div>
 
       {/* 1. Areas */}
@@ -119,8 +121,7 @@ export function PsfsActivities({ field, value, onChange }) {
             <div className="flex gap-1.5">
               {Array.from({ length: 11 }, (_, n) => (
                 <button key={n} type="button" onClick={() => updateItem(idx, { score: String(n) })}
-                  className={`flex-1 aspect-square rounded-xl border-2 text-sm font-bold transition-all ${it.score === String(n)
-                    ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-gray-200 text-gray-600'}`}>
+                  className={`flex-1 aspect-square rounded-xl border-2 text-sm font-bold transition-all ${scoreColor(n, it.score === String(n))}`}>
                   {n}
                 </button>
               ))}
@@ -153,6 +154,18 @@ export function PsfsActivities({ field, value, onChange }) {
       ))}
     </div>
   )
+}
+
+// Function scale: 0 red → 5 yellow → 10 green (opposite of the pain scale, where high = red)
+function scoreColor(n, selected) {
+  if (selected) {
+    if (n <= 3) return 'bg-red-500 border-red-500 text-white'
+    if (n <= 6) return 'bg-yellow-500 border-yellow-500 text-white'
+    return 'bg-green-500 border-green-500 text-white'
+  }
+  if (n <= 3) return 'bg-red-50 border-red-100 text-red-700'
+  if (n <= 6) return 'bg-yellow-50 border-yellow-100 text-yellow-700'
+  return 'bg-green-50 border-green-100 text-green-700'
 }
 
 // Validation used by PatientForms: returns true when the answer is complete enough

@@ -257,7 +257,7 @@ function formatObjectValue(value) {
       const time = it.time ? ` — can do ${it.time} ${it.unit === 'hours' ? 'hours' : 'minutes'} at a time` : ''
       lines.push(`${i + 1}. ${it.activity}: ${it.score}/10${time}`)
     })
-    lines.push('(0 = unable to perform, 10 = able to perform at prior level)')
+    lines.push("(0 = can't do at all, 10 = can do it like before the problem)")
     return lines.join('\n')
   }
   return JSON.stringify(value)
