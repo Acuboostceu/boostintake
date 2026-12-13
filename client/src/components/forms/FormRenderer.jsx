@@ -1,5 +1,6 @@
 import { Input, Textarea } from '../ui/Input'
 import { Checkbox } from '../ui/Checkbox'
+import { PsfsActivities } from './PsfsActivities'
 
 export function FormRenderer({ form, data, onChange, invalidFieldId }) {
   const sections = form.sections || []
@@ -235,6 +236,9 @@ function FormField({ field, value, onChange }) {
           </span>
         </label>
       )
+
+    case 'psfs-activities':
+      return <PsfsActivities field={field} value={value} onChange={onChange} />
 
     case 'pain-slider': {
       const level = value !== undefined && value !== '' ? parseInt(value) : null

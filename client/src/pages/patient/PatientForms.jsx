@@ -7,6 +7,7 @@ import { getPIForms } from '../../forms/pi'
 import { getCosmeticForms } from '../../forms/cosmetic'
 import { getAshForms } from '../../forms/ash'
 import { FormRenderer } from '../../components/forms/FormRenderer'
+import { psfsComplete } from '../../components/forms/PsfsActivities'
 import { SignaturePad } from '../../components/forms/SignaturePad'
 import { ProgressBar } from '../../components/ui/ProgressBar'
 import { Button } from '../../components/ui/Button'
@@ -88,6 +89,12 @@ export function PatientForms({ isTablet = false, onTabletComplete }) {
     ]
 
     for (const field of allFields) {
+      if (field.type === 'psfs-activities') {
+        if (!psfsComplete(field, formData[form.id]?.[field.id])) {
+          return { message: `${tr.forms.fieldRequired}"${field.label}"`, fieldId: field.id }
+        }
+        continue
+      }
       if (field.required && !formData[form.id]?.[field.id]) {
         return { message: `${tr.forms.fieldRequired}"${field.label}"`, fieldId: field.id }
       }

@@ -57,12 +57,6 @@ const L = {
     unbearable: 'Unbearable',
     noInterference: 'No interference',
     unableAll: 'Unable to carry on any activities',
-    psfsIntro: 'Please list up to 5 important activities that you are unable to do or are having difficulty with because of your problem. For each one, rate how well you can do it today.\n\nIf you have filled this out before, please list the same activities again.',
-    psfsActivity: n => `Activity ${n}`,
-    psfsScore: n => `Activity ${n} — how well can you do it today?`,
-    psfsPlaceholder: 'e.g., walking 20 minutes, sleeping through the night, lifting groceries',
-    unable: 'Unable to perform',
-    preInjury: 'Able to perform at prior level',
   },
   ko: {
     hsTitle: '환자 건강 상태 확인서 (Health Statement)',
@@ -118,12 +112,6 @@ const L = {
     unbearable: '견딜 수 없음',
     noInterference: '지장 없음',
     unableAll: '아무 활동도 못함',
-    psfsIntro: '현재 문제 때문에 못하거나 하기 힘든 중요한 활동을 최대 5개까지 적어 주세요. 각 활동을 오늘 얼마나 잘할 수 있는지 점수를 매겨 주세요.\n\n전에 작성하신 적이 있다면 같은 활동을 다시 적어 주세요.',
-    psfsActivity: n => `활동 ${n}`,
-    psfsScore: n => `활동 ${n} — 오늘 얼마나 잘할 수 있나요?`,
-    psfsPlaceholder: '예: 20분 걷기, 밤에 깨지 않고 자기, 장바구니 들기',
-    unable: '전혀 못함',
-    preInjury: '아프기 전처럼 가능',
   },
 }
 
@@ -280,17 +268,121 @@ export function buildProgressReport(lang = 'en') {
   }
 }
 
+// PSFS body areas → suggested activities. unit = optional "how long at a time" question.
+// `value`s are stored (English); `ko` is what Korean-speaking patients see.
+const PSFS_AREAS = [
+  { value: 'Low back', ko: '허리', activities: [
+    ['Sitting', '앉아 있기', 'min'], ['Standing', '서 있기', 'min'], ['Walking', '걷기', 'min'],
+    ['Bending / lifting', '숙이기 · 물건 들기'], ['Sleeping', '잠자기', 'hours'],
+    ['Getting in / out of a car', '차에 타고 내리기'], ['Housework', '집안일'],
+  ]},
+  { value: 'Neck / upper back', ko: '목 · 등', activities: [
+    ['Turning head (e.g., driving)', '고개 돌리기 (운전 등)'], ['Computer / reading', '컴퓨터 · 독서', 'min'],
+    ['Sleeping', '잠자기', 'hours'], ['Lifting / carrying', '물건 들기 · 옮기기'], ['Working overhead', '머리 위로 하는 작업'],
+  ]},
+  { value: 'Shoulder / arm / hand', ko: '어깨 · 팔 · 손', activities: [
+    ['Reaching overhead', '팔 들어 올리기'], ['Lifting / carrying', '물건 들기 · 옮기기'], ['Dressing', '옷 입기'],
+    ['Lying on the affected side', '아픈 쪽으로 눕기'], ['Gripping (e.g., opening jars)', '손으로 쥐기 (병뚜껑 열기 등)'],
+    ['Typing / computer', '타이핑 · 컴퓨터', 'min'],
+  ]},
+  { value: 'Hip / knee / leg / foot', ko: '고관절 · 무릎 · 다리 · 발', activities: [
+    ['Walking', '걷기', 'min'], ['Climbing stairs', '계단 오르내리기'], ['Standing', '서 있기', 'min'],
+    ['Getting up from a chair', '의자에서 일어나기'], ['Squatting / kneeling', '쪼그려 앉기 · 무릎 꿇기'],
+    ['Exercise / sports', '운동'],
+  ]},
+  { value: 'Headache / jaw', ko: '두통 · 턱', activities: [
+    ['Concentrating / work', '집중 · 업무', 'min'], ['Screen time', '화면 보기 (휴대폰 · TV)', 'min'],
+    ['Sleeping', '잠자기', 'hours'], ['Chewing', '음식 씹기'], ['Social activities', '사회 활동 · 외출'],
+  ]},
+]
+
+const PSFS_TEXT = {
+  en: {
+    intro: 'Choose where you have pain, then pick up to 5 activities that are hard for you because of your problem. Rate how well you can do each one today.\n\nIf you have filled this out before, please pick the same activities again so we can compare.',
+    legendTitle: 'What the scores mean',
+    legend: [
+      ['0', 'Unable to do it at all'],
+      ['1–2', 'Can barely do it — severe difficulty'],
+      ['3–4', 'Can do a little — a lot of difficulty'],
+      ['5', 'Can do about half as well as before'],
+      ['6–7', 'Can do most of it — some difficulty'],
+      ['8–9', 'Almost normal — slight difficulty'],
+      ['10', 'Same as before my problem'],
+    ],
+    pickArea: 'Where is your pain? (choose all that apply)',
+    pickActivities: 'Pick up to {max} activities that are hard for you',
+    other: 'Add another activity',
+    otherPlaceholder: 'Type the activity (e.g., gardening)',
+    scoreLabel: 'How well can you do this today?',
+    low: '0 — Unable',
+    high: '10 — Same as before',
+    timeLabel: 'How long can you do it at a time?',
+    unitMin: 'minutes',
+    unitHours: 'hours',
+    optional: '(optional)',
+  },
+  ko: {
+    intro: '아픈 부위를 고른 뒤, 그 문제 때문에 하기 힘든 활동을 최대 5개 골라 주세요. 각 활동을 오늘 얼마나 잘할 수 있는지 점수를 매겨 주세요.\n\n전에 작성하신 적이 있다면 비교할 수 있도록 같은 활동을 다시 골라 주세요.',
+    legendTitle: '점수의 의미',
+    legend: [
+      ['0', '전혀 못함'],
+      ['1–2', '겨우 함 — 매우 힘듦'],
+      ['3–4', '조금 할 수 있음 — 많이 힘듦'],
+      ['5', '아프기 전의 절반 정도'],
+      ['6–7', '대부분 할 수 있음 — 약간 힘듦'],
+      ['8–9', '거의 정상 — 아주 조금 불편'],
+      ['10', '아프기 전과 똑같음'],
+    ],
+    pickArea: '어디가 아프신가요? (해당하는 곳 모두)',
+    pickActivities: '하기 힘든 활동을 최대 {max}개 골라 주세요',
+    other: '다른 활동 직접 추가',
+    otherPlaceholder: '활동을 적어 주세요 (예: 정원 가꾸기)',
+    scoreLabel: '오늘 이 활동을 얼마나 잘할 수 있나요?',
+    low: '0 — 전혀 못함',
+    high: '10 — 아프기 전과 같음',
+    timeLabel: '한 번에 얼마나 할 수 있나요?',
+    unitMin: '분',
+    unitHours: '시간',
+    optional: '(선택)',
+  },
+}
+
+function psfsMeaning(legend) {
+  return (n) => {
+    const row = legend.find(([range]) => {
+      const [lo, hi = lo] = range.split('–').map(Number)
+      return n >= lo && n <= hi
+    })
+    return row ? row[1] : ''
+  }
+}
+
 export function buildPsfs(lang = 'en') {
-  const { t } = pick(lang)
-  const fields = [1, 2, 3, 4, 5].flatMap(n => [
-    { id: `activity${n}`, label: t.psfsActivity(n), type: 'text', required: n === 1, placeholder: n === 1 ? t.psfsPlaceholder : '' },
-    scale(`activity${n}Score`, t.psfsScore(n), `0 — ${t.unable}`, `10 — ${t.preInjury}`, n === 1),
-  ])
+  const l = PSFS_TEXT[lang] ? lang : 'en'
+  const tx = PSFS_TEXT[l]
   return {
     id: 'psfs',
-    title: t.psfsTitle,
+    title: L[l].psfsTitle,
     requiresSignature: false,
-    sections: [{ title: '', content: t.psfsIntro }, { title: '', fields }],
+    sections: [
+      { title: '', content: tx.intro },
+      {
+        title: '',
+        fields: [{
+          id: 'activities',
+          label: l === 'ko' ? '활동 (PSFS)' : 'Activities (PSFS)',
+          type: 'psfs-activities',
+          required: true,
+          max: 5,
+          areas: PSFS_AREAS.map((a) => ({
+            value: a.value,
+            label: l === 'ko' ? a.ko : a.value,
+            activities: a.activities.map(([value, ko, unit]) => ({ value, label: l === 'ko' ? ko : value, unit })),
+          })),
+          text: { ...tx, meaning: psfsMeaning(tx.legend) },
+        }],
+      },
+    ],
   }
 }
 

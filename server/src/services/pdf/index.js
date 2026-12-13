@@ -152,6 +152,7 @@ async function generatePDF({ patient, formData, signatures, declinedForms, clini
             let display
             if (typeof value === 'boolean') display = value ? '✓ Yes' : 'No'
             else if (Array.isArray(value)) display = value.join(', ')
+            else if (value && typeof value === 'object') display = formatObjectValue(value)
             else display = String(value)
             pickFont(doc, display)
             doc.fontSize(10).fillColor(DARK).text(display, { width: contentWidth })
@@ -173,6 +174,7 @@ async function generatePDF({ patient, formData, signatures, declinedForms, clini
           let display
           if (typeof value === 'boolean') display = value ? '✓ Acknowledged' : '—'
           else if (Array.isArray(value)) display = value.join(', ')
+          else if (value && typeof value === 'object') display = formatObjectValue(value)
           else display = String(value)
 
           doc.fontSize(8).font('Helvetica-Bold').fillColor(GRAY).text(label.toUpperCase())
@@ -244,6 +246,21 @@ function formatDob(raw) {
     return `${m}/${d}/${y}`
   }
   return raw
+}
+
+// Structured answers, e.g. PSFS: { areas: [...], items: [{ activity, score, time, unit }] }
+function formatObjectValue(value) {
+  if (Array.isArray(value.items)) {
+    const lines = []
+    if (value.areas?.length) lines.push(`Pain area: ${value.areas.join(', ')}`)
+    value.items.forEach((it, i) => {
+      const time = it.time ? ` — can do ${it.time} ${it.unit === 'hours' ? 'hours' : 'minutes'} at a time` : ''
+      lines.push(`${i + 1}. ${it.activity}: ${it.score}/10${time}`)
+    })
+    lines.push('(0 = unable to perform, 10 = able to perform at prior level)')
+    return lines.join('\n')
+  }
+  return JSON.stringify(value)
 }
 
 function camelToLabel(key) {
