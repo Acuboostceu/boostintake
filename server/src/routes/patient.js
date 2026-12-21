@@ -26,6 +26,35 @@ function normalizeDob(dob) {
   return s
 }
 
+// PHI minimization: once a link is used or expired, its name / DOB / phone are no longer needed
+// (the PDF goes to the EHR). Placeholders keep NOT NULL columns valid; ehr_patient_id / counts stay.
+const REDACTED = { first_name: 'Removed', last_name: '', dob: '1900-01-01', phone: null }
+
+async function redactDeadTokens(clinicId) {
+  const nowIso = new Date().toISOString()
+  const base = () => supabase.from('intake_tokens').update(REDACTED).eq('clinic_id', clinicId).neq('first_name', 'Removed')
+  const a = await base().eq('used', true).select('id')
+  const b = await base().lt('expires_at', nowIso).select('id')
+  const c = await supabase.from('submission_logs').update({ patient_name: null })
+    .eq('clinic_id', clinicId).not('patient_name', 'is', null).select('id')
+  const err = a.error || b.error || c.error
+  if (err) throw err
+  return { tokens: (a.data?.length || 0) + (b.data?.length || 0), logs: c.data?.length || 0 }
+}
+
+// Daily call from the EHR: keeps the Supabase project active (free plan pauses after 7 idle days)
+// and clears PHI from used / expired links.
+router.post('/maintenance', requireAuth, async (req, res) => {
+  try {
+    const result = await redactDeadTokens(req.user.clinicId)
+    console.log('[maintenance] redacted', result)
+    res.json({ ok: true, ...result })
+  } catch (err) {
+    console.error('[maintenance] error:', err?.message)
+    res.status(500).json({ message: 'Maintenance failed' })
+  }
+})
+
 // Get clinic branding from token (public — no PHI exposed)
 router.get('/clinic-info/:token', async (req, res) => {
   const { data, error } = await supabase
@@ -168,6 +197,9 @@ router.post('/submit', async (req, res) => {
     // Use ehrPatientId stored at send-link time if not sent directly
     if (!resolvedEhrPatientId && record.ehr_patient_id) resolvedEhrPatientId = record.ehr_patient_id
     await supabase.from('intake_tokens').update({ used: true }).eq('token', token)
+    // Separate update: a redaction error must never leave the link unused
+    const { error: redactErr } = await supabase.from('intake_tokens').update(REDACTED).eq('token', token)
+    if (redactErr) console.error('[submit] redact failed:', redactErr.message)
   } else {
     // Tablet mode: look up clinic by ID sent from client (older clients may omit it)
     const tabletClinicId = clinicId || process.env.BOOSTINTAKE_CLINIC_ID
@@ -211,7 +243,6 @@ router.post('/submit', async (req, res) => {
       submitted_at: new Date().toISOString(),
       email_sent: emails.length > 0,
       source: token === 'tablet' ? 'tablet' : 'link',
-      patient_name: patient.name || null,
     })
 
     // Auto-save PDF to Glow EHR patient files if ehrPatientId is known

@@ -300,7 +300,7 @@ export function DashboardHome() {
                       <div className="flex items-center gap-2 min-w-0">
                         <p className="text-sm font-medium text-gray-900 truncate">
                           {panel.type === 'sent'
-                            ? `${item.first_name} ${item.last_name}`
+                            ? (item.first_name === 'Removed' ? 'Patient' : `${item.first_name} ${item.last_name}`)
                             : item.patient_name || 'Patient'
                           }
                         </p>
